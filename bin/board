@@ -1,0 +1,4 @@
+#!/bin/zsh
+# Agent Board CLI shim (works through the ~/.local/bin symlink).
+DIR="${0:A:h:h}"
+exec "$DIR/node_modules/.bin/tsx" "$DIR/cli/board.ts" "$@"

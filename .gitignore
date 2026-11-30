@@ -1,0 +1,8 @@
+node_modules
+data/
+web/dist
+.superpowers/
+bin/pick-folder
+# personal notes, plans and service file (kept on disk, never published)
+private/
+.impeccable/

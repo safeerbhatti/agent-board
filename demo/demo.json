@@ -1,0 +1,95 @@
+{
+  "agents": [
+    { "name": "Duskford Digital", "color": "#d97757" },
+    { "name": "Kivio.io", "color": "#9b7bf0" },
+    { "name": "Inbox", "color": "#2bb3a3" },
+    { "name": "Research", "color": "#4a9eff" },
+    { "name": "Content", "color": "#6cc25a" }
+  ],
+  "tasks": [
+    {
+      "agent": "Kivio.io", "title": "Why did 3 subscription renewals fail last night?", "col": "doing", "ago": 2, "state": "needs_you",
+      "need_reason": "wants to run: npm run renewals:retry -- --ids 1042,1057,1063",
+      "chat": [
+        ["you", "Three renewals failed last night. Find out why and fix what you can."],
+        ["tool", "Bash", "grep -i \"renewal\" logs/worker-2026-11-30.log | tail -40"],
+        ["tool", "Read", "src/billing/renewals.ts"],
+        ["agent", "Found it. All three failed at **02:14** with the same error: the payment provider timed out, and our retry ran only once.\n\n| Sub | Store | Error |\n|---|---|---|\n| 1042 | Northwind Coffee | timeout |\n| 1057 | Bluebird Florist | timeout |\n| 1063 | Lakeside Pets | timeout |\n\nThe cards are fine. I'll retry the three charges now, then raise the retry count from 1 to 3 so a slow night doesn't cost renewals again."],
+        ["tool", "Edit", "src/billing/renewals.ts"],
+        ["tool", "Bash", "npm test -- renewals"],
+        ["agent", "Retry fix is in and the tests pass (14/14). Now I need to charge the three subscriptions again."]
+      ],
+      "approval": { "tool": "Bash", "summary": "npm run renewals:retry -- --ids 1042,1057,1063", "detail": "npm run renewals:retry -- --ids 1042,1057,1063" }
+    },
+    {
+      "agent": "Duskford Digital", "title": "Mobile menu closes when you scroll on DuskfordDigital.com", "col": "doing", "ago": 1, "state": "working",
+      "chat": [
+        ["you", "On my phone the menu snaps shut as soon as I scroll. Fix it and check the other pages."],
+        ["tool", "Read", "src/components/Header.tsx"],
+        ["agent", "The menu closes on every `scroll` event, and iOS fires one when the address bar hides. I'll close it on route change instead."],
+        ["tool", "Edit", "src/components/Header.tsx"],
+        ["tool", "Bash", "npm run test:e2e -- --project=mobile"]
+      ]
+    },
+    {
+      "agent": "Inbox", "title": "Draft replies to this morning's client emails", "col": "doing", "ago": 9, "state": "needs_you",
+      "need_agent": "Two clients asked for a call this week. Shall I offer **Thursday 3pm** or **Friday 11am** (your time)?",
+      "chat": [
+        ["you", "Go through this morning's client emails and draft replies. Don't send anything."],
+        ["tool", "Read", "inbox/2026-11-30.mbox"],
+        ["agent", "6 emails need a reply. I drafted 4 of them:\n\n- **Northwind Coffee**: new product photos are live, asked them to check the shop page.\n- **Lakeside Dental**: sent the invoice link they asked for.\n- **Bluebird Florist**: confirmed the holiday banner goes up on Monday.\n- **Harbor Yoga**: answered the booking-form question.\n\nThe other two want a call, and I don't know when you're free."]
+      ]
+    },
+    {
+      "agent": "Research", "title": "Weekly speed check on client sites", "col": "waiting", "ago": 47, "state": "idle", "follow_up": "2026-12-07",
+      "chat": [
+        ["you", "Run Lighthouse on the client sites and tell me which ones got slower."],
+        ["tool", "Bash", "npx lighthouse-batch --sites sites.txt --mobile"],
+        ["agent", "Mobile scores this week:\n\n| Site | Last week | This week |\n|---|---|---|\n| Northwind Coffee | 91 | 93 |\n| Lakeside Dental | 88 | **71** |\n| Bluebird Florist | 95 | 94 |\n| Harbor Yoga | 82 | 84 |\n\nLakeside Dental dropped because of a 2.4 MB hero image added on Thursday. Worth a quick fix; I put the next check on Dec 7."]
+      ]
+    },
+    {
+      "agent": "Content", "title": "LinkedIn post: how I run five agents from one board", "col": "decide", "ago": 30
+    },
+    {
+      "agent": "Duskford Digital", "title": "Compress the Lakeside Dental hero image", "col": "decide", "ago": 40
+    },
+    {
+      "agent": "Kivio.io", "title": "Answer the app review asking about cancellations", "col": "waiting", "ago": 180, "state": "idle",
+      "chat": [
+        ["you", "Draft a friendly reply to the 3-star review about cancelling."],
+        ["agent", "Draft:\n\n> Thanks for the honest review! You can cancel any time from **Settings → Plan**; nothing to email us about. We just made that button easier to find. If anything else gets in the way, reply here and we'll sort it the same day.\n\nWant me to post it?"]
+      ]
+    },
+    {
+      "agent": "Duskford Digital", "title": "Add a contact form that emails me", "col": "done", "ago": 300, "state": "done",
+      "result": "Live on the contact page; test email arrived in 4 s.",
+      "chat": [
+        ["you", "Add a contact form to the site that emails me."],
+        ["tool", "Bash", "npm run build && npm run test"],
+        ["agent", "Done. The form is live on /contact, it checks for spam, and a test message reached your inbox in 4 seconds."]
+      ]
+    },
+    {
+      "agent": "Inbox", "title": "Unsubscribe from newsletters I never read", "col": "done", "ago": 420, "state": "done",
+      "result": "Unsubscribed from 14; kept 3 you open often.",
+      "chat": [
+        ["you", "Unsubscribe me from newsletters I never open."],
+        ["agent", "Unsubscribed from 14. I kept 3 you open most weeks."]
+      ]
+    },
+    {
+      "agent": "Research", "title": "Which Shopify apps do our client stores share?", "col": "done", "ago": 600, "state": "done",
+      "result": "6 apps on 3+ stores; summary in research/apps.md.",
+      "chat": [
+        ["you", "Which apps do our client stores have in common?"],
+        ["agent", "6 apps show up on 3 or more stores. Summary saved to `research/apps.md`."]
+      ]
+    }
+  ],
+  "notes": {
+    "Goals": "# Goals\n\n- Ship the Kivio.io billing fix this week\n- Get every client site above 85 on mobile\n- One LinkedIn post a week\n\n## Decisions log\n- 2026-11-28: Agents draft emails; I send them myself.\n- 2026-11-29: Weekly speed check runs every Monday.\n",
+    "Offers": "# Offers\n\n- Site care: fixes, speed checks and monthly updates\n- App support for Kivio.io stores\n",
+    "People": "# People\n\n- Northwind Coffee: replies fast, prefers email\n- Lakeside Dental: invoices go to the office manager\n"
+  }
+}
